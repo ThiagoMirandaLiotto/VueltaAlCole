@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VueltaAlCole - Detalle Producto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://kit.fontawesome.com/83480b7348.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+    <header id="header-guest" class="bg-white border-bottom sticky-top transition-header">
+        <div class="container py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="home.html" class="text-decoration-none"><i class="bi bi-cart4 text-primary fs-1"></i></a>
+                <button class="btn btn-outline-dark fw-bold">Iniciar sesion</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="container mt-4 mb-5">
+        <div class="row gx-5">
+            
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="sticky-wrapper">
+                    <div id="carouselProducto" class="carousel slide product-image-large rounded-3 overflow-hidden shadow-sm" data-bs-ride="false">
+                        <div class="carousel-indicators mb-3" id="carousel-indicators"></div>
+                        <div class="carousel-inner h-100" id="carousel-inner"></div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselProducto" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselProducto" data-bs-slide="next">
+                            <span class="carousel-control-next-icon"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <small class="text-muted d-block mb-1" id="fecha">Cargando...</small>
+                        <h2 class="fw-bold mb-0 text-uppercase" id="categoria">CATEGORIA</h2>
+                    </div>
+                    <div class="d-flex gap-2"><i class="bi bi-three-dots-vertical text-secondary fs-5"></i></div>
+                </div>
+
+                <h3 class="fw-bold mb-2" id="titulo">Titulo Publicación</h3>
+
+                <h2 class="text-primary-light fw-light mb-4 display-6" style="color: #6c757d;" id="precio">$0.00</h2>
+                <hr class="text-secondary opacity-25">
+
+                <div class="mb-4">
+                    <p class="fw-bold small" id="condicion">Condición</p>
+                    <p class="text-muted small" id="descripcion">Descripción...</p>
+                </div>
+
+                <hr class="text-secondary opacity-25">
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="user-avatar bg-light text-secondary rounded-circle d-flex justify-content-center align-items-center fw-bold fs-5" style="width: 50px; height: 50px;">TM</div>
+                    <div>
+                        <h6 class="mb-0 fw-bold" id="vendedor">Usuario</h6>
+                        <div class="text-primary small" id="calificacion"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="text-primary fw-bold small text-uppercase mb-2">UBICACION</h6>
+                    <div class="map-preview rounded overflow-hidden position-relative border">
+                         <iframe id="mapa" width="100%" height="150" style="border:0; filter: opacity(0.9);" loading="lazy"></iframe>
+                    </div>
+                </div>
+
+                <div class="border-top border-bottom py-3 mb-4 cursor-pointer d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#envioInfo">
+                    <span class="fw-bold small">Datos sobre envio del vendedor</span>
+                    <i class="bi bi-chevron-down small"></i>
+                </div>
+                <div class="collapse mb-4" id="envioInfo">
+                    <p class="small text-muted" id="envioTexto">Cargando envío...</p>
+                </div>
+
+                <div class="d-flex gap-3 align-items-center mb-5">
+                    <button class="btn btn-primary btn-lg flex-grow-1 fw-bold rounded-1" style="background-color: #0d47a1;">CONTACTAR VENDEDOR</button>
+                    <button class="btn btn-link text-dark p-0 btn-fav text-decoration-none"><i class="bi bi-heart fs-4"></i></button>
+                </div>
+
+                <div class="mt-5">
+                    <h4 class="fw-bold mb-3 text-uppercase">PREGUNTAS</h4>
+                    <div class="input-group mb-4">
+                        <input type="text" class="form-control border-primary" placeholder="Escribí tu pregunta...">
+                        <button class="btn btn-primary fw-bold px-4" type="button">ENVIAR</button>
+                    </div>
+                    <div class="questions-list" id="seccion-preguntas">
+                        </div>
+                </div>
+
+            </div> 
+        </div>
+    </section>
+
+    <footer class="container-fluid border-top pt-5 pb-4 mt-5">
+        <div class="container text-center"><p class="text-muted">© 2025 VueltaAlCole</p></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="home.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            async function cargarPublicacion() {
+                const params = new URLSearchParams(window.location.search);
+                const id = params.get("id");
+
+                if (!id) {
+                    console.error("Falta ID en la URL");
+                    return;
+                }
+
+                try {
+                    // Fetch Publicación
+                    const pubRes = await fetch(`http://localhost:8080/api/publicaciones/${id}`);
+                    if (!pubRes.ok) throw new Error("Error fetching publicacion");
+                    const publicacion = await pubRes.json();
+
+                    // Llenar datos básicos
+                    document.getElementById("fecha").innerText = new Date(publicacion.fecha_publicacion).toLocaleDateString();
+                    document.getElementById("titulo").innerText = publicacion.titulo;
+                    document.getElementById("categoria").innerText = publicacion.nomCategoria || "Categoría";
+                    document.getElementById("condicion").innerText = "Condición: " + publicacion.condicion;
+                    document.getElementById("precio").innerText = "$" + publicacion.precio;
+                    document.getElementById("descripcion").innerText = publicacion.descripcion;
+
+                    // Carrusel de Imágenes
+                    const fotos = publicacion.imagenes || [];
+                    const inner = document.getElementById("carousel-inner");
+                    const indicators = document.getElementById("carousel-indicators");
+                    inner.innerHTML = '';
+                    indicators.innerHTML = '';
+
+                    if (fotos.length > 0) {
+                        fotos.forEach((foto, i) => {
+                            inner.innerHTML += `
+                                <div class="carousel-item h-100 ${i === 0 ? "active" : ""}">
+                                    <img src="${foto}" class="d-block w-100 h-100" style="object-fit: cover;">
+                                </div>
+                            `;
+                            indicators.innerHTML += `
+                                <button type="button" data-bs-target="#carouselProducto" data-bs-slide-to="${i}" class="${i === 0 ? "active" : ""}" aria-label="Slide ${i+1}"></button>
+                            `;
+                        });
+                    } else {
+                        inner.innerHTML = `<div class="carousel-item active h-100"><img src="https://via.placeholder.com/600" class="d-block w-100"></div>`;
+                    }
+
+                    // Preguntas
+                    const preguntas = publicacion.preguntas ?? [];
+                    const seccionPreguntas = document.getElementById("seccion-preguntas");
+                    seccionPreguntas.innerHTML = "";
+                    preguntas.forEach((pregunta, i) => {
+                        seccionPreguntas.innerHTML += `
+                            <div class="mb-4">
+                                <h6 class="fw-bold mb-1 small">Pregunta ${i + 1}</h6>
+                                <p class="text-muted small mb-0">- ${pregunta.pregunta}</p>
+                                ${pregunta.respuesta ? `<p class="text-primary small ms-3 mb-0">↳ ${pregunta.respuesta}</p>` : ''}
+                            </div>
+                        `;
+                    });
+
+                    // Fetch Vendedor (Usuario)
+                    const userId = publicacion.id_usuario_vendedor;
+                    const usrRes = await fetch(`http://localhost:8080/api/usuarios/pub/${userId}`);
+                    const usuario = await usrRes.json();
+
+                    document.getElementById("vendedor").innerText = usuario.username;
+                    document.getElementById("envioTexto").innerText = usuario.envio || "Sin datos de envío.";
+                    
+                    // Estrellas (simuladas según el promedio)
+                    const stars = Math.round(usuario.calificacionVendedor || 0);
+                    document.getElementById("calificacion").innerHTML = `<i class="bi bi-star-fill"></i>`.repeat(stars) + `<i class="bi bi-star"></i>`.repeat(5-stars);
+
+                    // Mapa (usando dirección del usuario)
+                    if(usuario.direccion){
+                        const encodedDir = encodeURIComponent(usuario.direccion);
+                        document.getElementById("mapa").src = `https://maps.google.com/maps?q=${encodedDir}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+                    }
+
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+            cargarPublicacion();
+        });
+    </script>
+</body>
+</html>
